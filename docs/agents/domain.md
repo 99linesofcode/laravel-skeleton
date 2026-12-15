@@ -4,39 +4,26 @@ How agents read this repository's domain documentation before they explore or ch
 
 ## Before exploring, read these
 
-- **`GLOSSARY-MAP.md`** at the repository root when it exists: it points at one `GLOSSARY.md` per context. Read each one relevant to the topic.
-- Otherwise **`GLOSSARY.md`** at the repository root.
-- **`docs/adr/`**: read the ADRs that touch the area you are about to work in. In a multi-context repository, also check `src/<context>/docs/adr/` for context-scoped decisions.
+- **`GLOSSARY.md`** at the repository root.
+- **The ADRs that bind the work**: list `docs/adr/` and `docs/adr/standard/`, and read each ADR whose file name touches the area you are about to work in and whose frontmatter reads `status: stable`. An ADR with `status: draft` or `status: deprecated` binds nothing.
 
-When any of these is absent or empty, **proceed silently**: the domain-modeling skill writes terms and decisions the moment they are resolved.
+When a file or folder is absent or empty, **proceed silently**: the domain-modeling skill writes terms and decisions the moment they are resolved.
 
 ## File structure
 
-Single-context repository (most repositories):
+This repository is single-context: one `GLOSSARY.md` and one ADR folder, `docs/adr/`, for the whole repository.
 
 ```
 /
 ├── GLOSSARY.md
 ├── docs/adr/
-│   ├── 0001-event-sourced-orders.md
-│   └── 0002-postgres-for-write-model.md
+│   ├── standard/                      ← standard ADR copies
+│   │   └── 0001-<slug>.md
+│   └── 0001-<slug>.md                 ← project ADRs
 └── src/
 ```
 
-Multi-context repository (a `GLOSSARY-MAP.md` at the root). The domain-modeling skill promotes a repository to it when a second context appears:
-
-```
-/
-├── GLOSSARY-MAP.md
-├── docs/adr/                          ← system-wide decisions
-└── src/
-    ├── ordering/
-    │   ├── GLOSSARY.md
-    │   └── docs/adr/                  ← context-specific decisions
-    └── billing/
-        ├── GLOSSARY.md
-        └── docs/adr/
-```
+Each ADR carries its own state in its `DecisionRecord` frontmatter, which `kb validate <path>` checks: `status: stable` when accepted, `draft` while it awaits the user, or `deprecated` with `isReplacedBy` the path of the ADR that replaced it. No file lists the ADRs. When a second bounded context appears, the domain-modeling skill promotes the repository to multi-context.
 
 ## Use the glossary's vocabulary
 
@@ -46,6 +33,8 @@ A concept the glossary lacks is a signal: either you are inventing language the 
 
 ## Flag ADR conflicts
 
-When your output contradicts an existing ADR, say so explicitly:
+When your output contradicts an accepted ADR, say so explicitly:
 
-> _Contradicts ADR-0007 (event-sourced orders), but worth reopening because…_
+> _Contradicts docs/adr/0007-event-sourced-orders.md, but worth reopening because…_
+
+A deviation from an accepted ADR, a standard ADR included, is recorded by the domain-modeling skill as a project ADR that supersedes it: the old ADR then reads `status: deprecated`, with `isReplacedBy` the new ADR's path.
