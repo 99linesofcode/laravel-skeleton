@@ -1,3 +1,10 @@
+---
+type: DecisionRecord
+status: stable
+state: closed
+resolution: done
+---
+
 # An app has two roots: app/ for Laravel, src/ for the shape
 
 An app made from the skeleton keeps `app/` as conventional Laravel and puts the `architecture` skill's shape in `src/`:
